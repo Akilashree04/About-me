@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akilashree — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B1220;
+    --navy-2:#101A2E;
+    --teal:#2DD4BF;
+    --amber:#FBBF24;
+    --white:#F5F7FA;
+    --slate:#8B96A8;
+    --line: rgba(45,212,191,0.18);
+    --radius: 14px;
+    --maxw: 1080px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy);
+    color:var(--white);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.01em;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  ::selection{background:var(--teal); color:var(--navy);}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{outline:2px solid var(--teal); outline-offset:3px;}
+
+  /* ---------- Circuit trace signature (SVG line connecting sections) ---------- */
+  .trace-wrap{
+    position:absolute; left:50%; top:0; transform:translateX(-50%);
+    width:2px; height:100%; z-index:0; pointer-events:none;
+  }
+  #trace-line{
+    stroke:var(--teal); stroke-width:2; fill:none; opacity:0.35;
+    stroke-dasharray: 1 1;
+  }
+  .node{
+    position:absolute; width:8px; height:8px; border-radius:50%;
+    background:var(--teal); left:50%; transform:translate(-50%,-50%);
+    box-shadow:0 0 12px var(--teal);
+  }
+
+  /* ---------- Nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 6vw;
+    background:linear-gradient(to bottom, rgba(11,18,32,0.95), rgba(11,18,32,0));
+    backdrop-filter:blur(6px);
+  }
+  .logo{font-family:'JetBrains Mono', monospace; font-size:15px; color:var(--teal);}
+  nav ul{list-style:none; display:flex; gap:28px;}
+  nav a{
+    font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--slate);
+    transition:color .2s;
+  }
+  nav a:hover{color:var(--teal);}
+  .menu-btn{display:none; background:none; border:none; color:var(--white); font-size:22px; cursor:pointer;}
+
+  @media(max-width:760px){
+    nav ul{
+      position:fixed; top:0; right:-100%; height:100vh; width:70%;
+      background:var(--navy-2); flex-direction:column; justify-content:center;
+      align-items:flex-start; padding-left:40px; gap:26px;
+      transition:right .35s ease; box-shadow:-8px 0 30px rgba(0,0,0,0.4);
+    }
+    nav ul.open{right:0;}
+    .menu-btn{display:block;}
+  }
+
+  section{
+    position:relative; z-index:1;
+    max-width:var(--maxw); margin:0 auto;
+    padding:120px 6vw 60px;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--teal);
+    text-transform:lowercase; margin-bottom:14px; display:inline-block;
+    border:1px solid var(--line); padding:4px 12px; border-radius:100px;
+  }
+
+  /* ---------- Hero ---------- */
+  #hero{
+    min-height:92vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:100px;
+  }
+  #hero h1{
+    font-size:clamp(2.6rem, 7vw, 5rem); line-height:1.05; margin-bottom:20px;
+  }
+  #hero h1 span{color:var(--teal);}
+  #hero p.role{
+    font-family:'JetBrains Mono', monospace; color:var(--slate); font-size:clamp(14px,2vw,17px);
+    margin-bottom:28px; max-width:560px;
+  }
+  .cta-row{display:flex; gap:16px; flex-wrap:wrap;}
+  .btn{
+    font-family:'JetBrains Mono', monospace; font-size:14px;
+    padding:13px 26px; border-radius:8px; border:1px solid var(--teal);
+    transition:all .2s;
+  }
+  .btn.primary{background:var(--teal); color:var(--navy);}
+  .btn.primary:hover{background:transparent; color:var(--teal);}
+  .btn.ghost{color:var(--white); border-color:var(--line);}
+  .btn.ghost:hover{border-color:var(--teal); color:var(--teal);}
+
+  /* ---------- Section headers ---------- */
+  .sec-head{margin-bottom:44px;}
+  .sec-head h2{font-size:clamp(1.7rem,4vw,2.4rem);}
+
+  /* ---------- About ---------- */
+  #about p{color:var(--slate); margin-bottom:16px; max-width:68ch;}
+
+  /* ---------- Skills ---------- */
+  .skills-grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px;
+  }
+  .skill-chip{
+    border:1px solid var(--line); border-radius:10px; padding:16px;
+    background:var(--navy-2);
+    transition:transform .2s, border-color .2s;
+  }
+  .skill-chip:hover{transform:translateY(-4px); border-color:var(--teal);}
+  .skill-chip .name{font-weight:500; margin-bottom:6px;}
+  .skill-chip .bar{height:4px; border-radius:4px; background:rgba(255,255,255,0.08); overflow:hidden;}
+  .skill-chip .bar span{display:block; height:100%; background:var(--teal); width:var(--lvl,70%);}
+
+  /* ---------- Projects ---------- */
+  .projects-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:22px;}
+  .project-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:26px;
+    background:var(--navy-2); display:flex; flex-direction:column; gap:12px;
+    transition:transform .25s, box-shadow .25s;
+  }
+  .project-card:hover{transform:translateY(-6px); box-shadow:0 16px 40px rgba(0,0,0,0.35);}
+  .project-card .tag{font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--amber);}
+  .project-card h3{font-size:1.15rem;}
+  .project-card p{color:var(--slate); font-size:14px;}
+  .project-card .stack{display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;}
+  .project-card .stack span{
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--teal);
+    border:1px solid var(--line); padding:3px 8px; border-radius:100px;
+  }
+  .project-card .links{display:flex; gap:16px; margin-top:8px;}
+  .project-card .links a{font-size:13px; color:var(--white); border-bottom:1px solid var(--slate);}
+  .project-card .links a:hover{color:var(--teal); border-color:var(--teal);}
+
+  /* ---------- Certifications & Achievements ---------- */
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr;}}
+  .list-item{
+    display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line);
+  }
+  .list-item .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--teal); margin-top:8px; flex-shrink:0;
+  }
+  .list-item h4{font-size:15px; margin-bottom:4px;}
+  .list-item p{color:var(--slate); font-size:13px;}
+
+  /* ---------- Contact ---------- */
+  #contact{padding-bottom:120px;}
+  .contact-box{
+    border:1px solid var(--line); border-radius:var(--radius); padding:44px;
+    background:var(--navy-2); text-align:center;
+  }
+  .contact-box h2{margin-bottom:14px;}
+  .contact-box p{color:var(--slate); margin-bottom:28px;}
+  .contact-links{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+
+  footer{
+    text-align:center; padding:30px; color:var(--slate); font-size:12px;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .reveal{transition:none; opacity:1; transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="trace-wrap"><svg width="2" height="100%" preserveAspectRatio="none"><line id="trace-line" x1="1" y1="0" x2="1" y2="100%"/></svg></div>
+
+<header>
+  <div class="logo">akilashree<span style="color:var(--white)">.dev</span></div>
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  <nav><ul id="navList">
+    <li><a href="#about">about()</a></li>
+    <li><a href="#skills">skills()</a></li>
+    <li><a href="#projects">projects()</a></li>
+    <li><a href="#certifications">certs()</a></li>
+    <li><a href="#achievements">wins()</a></li>
+    <li><a href="#contact">contact()</a></li>
+  </ul></nav>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <span class="eyebrow">B.Tech · Information Technology · 2nd Year</span>
+  <h1>Hi, I'm <span>Akilashree</span>.<br>I build things<br>and wire them together.</h1>
+  <p class="role">Software engineer and hardware enthusiast — full-stack development meets embedded systems. I build web apps and connect them to IoT edge devices to solve real-world problems.</p>
+  <div class="cta-row">
+    <a href="#projects" class="btn primary">View Projects</a>
+    <a href="#contact" class="btn ghost">Get in Touch</a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <div class="sec-head">
+    <span class="eyebrow">01 — about</span>
+    <h2>About Me</h2>
+  </div>
+  <p>I'm a 2nd-year B.Tech Information Technology student and a passionate software engineer and hardware enthusiast, specializing in full-stack development and embedded systems.</p>
+  <p>Currently, I'm focused on building scalable, user-centric web applications and integrating them with IoT edge devices to solve real-world problems — from sensor networks to the interfaces people actually use to control them.</p>
+  <p>I enjoy working across the full stack of a problem: writing the embedded firmware that talks to hardware, and the web application that makes it usable.</p>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="reveal">
+  <div class="sec-head">
+    <span class="eyebrow">02 — skills</span>
+    <h2>Skills</h2>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-chip"><div class="name">Python</div><div class="bar" style="--lvl:90%"><span></span></div></div>
+    <div class="skill-chip"><div class="name">C Programming</div><div class="bar" style="--lvl:80%"><span></span></div></div>
+    <div class="skill-chip"><div class="name">JavaScript</div><div class="bar" style="--lvl:75%"><span></span></div></div>
+    <div class="skill-chip"><div class="name">Embedded Systems</div><div class="bar" style="--lvl:70%"><span></span></div></div>
+    <div class="skill-chip"><div class="name">Git & GitHub</div><div class="bar" style="--lvl:55%"><span></span></div></div>
+    <div class="skill-chip"><div class="name">Problem Solving</div><div class="bar" style="--lvl:75%"><span></span></div></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="reveal">
+  <div class="sec-head">
+    <span class="eyebrow">03 — projects</span>
+    <h2>Projects</h2>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card">
+      <span class="tag">IoT / embedded</span>
+      <h3>Smart Greenhouse Controller</h3>
+      <p>An automated plant monitoring and watering system using edge sensors — reads soil and environmental data and triggers watering automatically.</p>
+      <div class="stack"><span>Python</span><span>C</span></div>
+      <div class="links"><a href="#" target="_blank">Live Demo</a><a href="#" target="_blank">Source</a></div>
+    </div>
+    <div class="project-card">
+      <span class="tag">competition</span>
+      <h3>Portfolio Website</h3>
+      <p>This site — built for the MLSA "Design Your Future" website creation competition, deployed via GitHub Pages.</p>
+      <div class="stack"><span>HTML</span><span>CSS</span><span>JS</span></div>
+      <div class="links"><a href="#" target="_blank">Live Demo</a><a href="#" target="_blank">Source</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATIONS + ACHIEVEMENTS -->
+<section id="certifications" class="reveal">
+  <div class="two-col">
+    <div>
+      <div class="sec-head">
+        <span class="eyebrow">04 — certifications</span>
+        <h2>Certifications</h2>
+      </div>
+      <div class="list-item"><div class="dot"></div><div><h4>Certified Embedded Systems Engineer</h4><p>Embedded Systems Institute · 2025</p></div></div>
+      <div class="list-item"><div class="dot"></div><div><h4>AI/ML Course</h4><p>Dreams Unlocked (CII)</p></div></div>
+    </div>
+    <div id="achievements">
+      <div class="sec-head">
+        <span class="eyebrow">05 — achievements</span>
+        <h2>Achievements</h2>
+      </div>
+      <div class="list-item"><div class="dot"></div><div><h4>1st Place Winner</h4><p>Local Hack Day Fall · 2025 — Built a computer vision-based sorting prototype from scratch in 24 hours.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="reveal">
+  <div class="sec-head">
+    <span class="eyebrow">06 — contact</span>
+    <h2>Let's Connect</h2>
+  </div>
+  <div class="contact-box">
+    <h2>Open to opportunities & collaboration</h2>
+    <p>The best way to reach me is below.</p>
+    <div class="contact-links">
+      <a href="mailto:akila@gmail.com" class="btn ghost">Email</a>
+      <a href="https://github.com/akila" target="_blank" class="btn ghost">GitHub</a>
+      <a href="https://linkedin.com/in/akilashree" target="_blank" class="btn ghost">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Akilashree — built with HTML, CSS & JS, deployed on GitHub Pages.</footer>
+
+<script>
+  // Mobile nav toggle
+  const menuBtn = document.getElementById('menuBtn');
+  const navList = document.getElementById('navList');
+  menuBtn.addEventListener('click', () => navList.classList.toggle('open'));
+  navList.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navList.classList.remove('open')));
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // Circuit trace line draws in on scroll
+  const traceLine = document.getElementById('trace-line');
+  window.addEventListener('scroll', () => {
+    const scrollPercent = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+    traceLine.style.strokeDasharray = `${scrollPercent*100}% 100%`;
+  });
+</script>
+
+</body>
+</html>
